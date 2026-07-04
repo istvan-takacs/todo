@@ -1,3 +1,4 @@
+import "./style.css";
 import ToDo from "./modules/todo.js";
 import Project from "./modules/project.js";
 import ProjectManager from "./modules/projectmanager.js";

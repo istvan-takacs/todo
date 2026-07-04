@@ -1,2 +1,2 @@
 // Note object
-// MUST HAVE: desc, title∑
+// MUST HAVE: desc, title
