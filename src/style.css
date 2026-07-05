@@ -3,28 +3,273 @@
     padding: 0;
     box-sizing: border-box;
 }
-body {
-    display: flex;
-}
-#sidebar {
-    width: 250px;
-}
-#content {
-    flex: 1;
-}
-.high {
-    border-left: 4px solid #e74c3c;
- }
-.medium {
-    border-left: 4px solid #f39c12;
-}
-.low {
-    border-left: 4px solid #2ecc71;
-}
-.hidden {
-    display: none;
-}
-input[type='checkbox'] {
-    text-decoration: line-through;
+
+/* ---- Theme variables ----
+   Dark mode later = providing a second set of these values. */
+:root {
+    --bg: #fdfcfa;
+    --surface: #f6f1ea;
+    --surface-hover: #efe7dc;
+    --border: #e4dcd1;
+    --text: #2d2a26;
+    --text-muted: #8a8177;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --accent-tint: #fbeeda;
+    --priority-high: #dc2626;
+    --priority-medium: #f59e0b;
+    --priority-low: #16a34a;
+    --shadow: 0 1px 3px rgba(45, 42, 38, 0.08);
 }
 
+html {
+    overflow-y: scroll;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* ---- Sidebar ---- */
+
+#sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background-color: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#sidebar .project {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    color: var(--text);
+    transition: background-color 0.15s;
+}
+
+#sidebar .project:hover {
+    background-color: var(--surface-hover);
+}
+
+#sidebar .project.active {
+    background-color: var(--accent-tint);
+    color: var(--accent-hover);
+    font-weight: 600;
+}
+
+/* ---- Add buttons (sidebar + content) ---- */
+
+.add-btn {
+    margin-top: 16px;
+    padding: 10px 16px;
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.15s;
+}
+
+.add-btn:hover {
+    background-color: var(--accent-hover);
+}
+
+/* ---- Content / todo list ---- */
+
+#content {
+    flex: 1;
+    padding: 32px 40px;
+    max-width: 760px;
+}
+
+#todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.todo-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 12px 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.todo-item:hover {
+    background-color: var(--surface-hover);
+}
+
+/* priority = coloured left edge */
+.todo-item.high   { border-left: 4px solid var(--priority-high); }
+.todo-item.medium { border-left: 4px solid var(--priority-medium); }
+.todo-item.low    { border-left: 4px solid var(--priority-low); }
+
+.todo-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.todo-title {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.todo-date {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.completed .todo-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* expandable details span the full card width */
+.todo-details {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.todo-details.hidden {
+    display: none;
+}
+
+.todo-details button {
+    padding: 6px 14px;
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.todo-details button:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+}
+
+/* ---- Dialogs ---- */
+
+dialog {
+    margin: auto;
+    border: none;
+    border-radius: 12px;
+    padding: 28px;
+    width: min(420px, 90vw);
+    box-shadow: 0 20px 50px rgba(45, 42, 38, 0.25);
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+dialog::backdrop {
+    background-color: rgba(45, 42, 38, 0.4);
+}
+
+dialog h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+dialog label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 10px;
+}
+
+dialog input,
+dialog select {
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+dialog input:focus,
+dialog select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.form-buttons button {
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: none;
+    transition: background-color 0.15s;
+}
+
+.form-buttons button[type="submit"] {
+    background-color: var(--accent);
+    color: #fff;
+}
+
+.form-buttons button[type="submit"]:hover {
+    background-color: var(--accent-hover);
+}
+
+.form-buttons button[type="button"] {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.form-buttons button[type="button"]:hover {
+    background-color: var(--surface-hover);
+}

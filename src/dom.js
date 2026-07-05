@@ -1,11 +1,10 @@
 import ToDo from "./modules/todo.js";
 import Project from "./modules/project.js";
-import ProjectManager from "./modules/projectmanager.js";
-import { createElementToParent } from "./utils.js";
+import { createElementToParent, saveToStorage } from "./utils.js";
 import { format } from "date-fns";
 
 
-export function renderSidebar(projectManager) {
+export function renderSidebar(projectManager, activeName) {
     const sidebar = document.getElementById("sidebar");
     sidebar.innerHTML = "";
 
@@ -13,10 +12,12 @@ export function renderSidebar(projectManager) {
         const btn = document.createElement("button");
         btn.classList.add("project");
         btn.textContent = project.name;
+        if (project.name === activeName) btn.classList.add("active");
         sidebar.appendChild(btn);
 
         btn.addEventListener("click", () => {
-            renderTodos(project);
+            renderTodos(project, projectManager);
+            localStorage.setItem("activeProjectName", project.name);
             sidebar.querySelectorAll(".project").forEach((projectbtn) => projectbtn.classList.remove("active"));
             btn.classList.add("active");
         })
@@ -24,6 +25,7 @@ export function renderSidebar(projectManager) {
 
     // Add new project button
     const newProject = document.createElement("button");
+    newProject.classList.add("add-btn");
     newProject.textContent = "Add New Project";
     newProject.addEventListener("click", () => {
         renderDialogProject(projectManager);
@@ -33,7 +35,7 @@ export function renderSidebar(projectManager) {
     sidebar.appendChild(newProject);
 }
 
-export function renderTodos(project) {
+export function renderTodos(project, projectManager) {
     const content = document.getElementById("content");
     content.innerHTML = "";
 
@@ -43,6 +45,7 @@ export function renderTodos(project) {
     project.todoArray.forEach(todo => {
         const li = createElementToParent("li", todoList);
         li.classList.add("todo-item", todo.priority);
+        if (todo.completed) li.classList.add("completed");
 
         const checkbox = createElementToParent("input", li);
         checkbox.type = "checkbox";
@@ -50,12 +53,16 @@ export function renderTodos(project) {
         checkbox.addEventListener("click", (e) => {
             e.stopPropagation();
             todo.toggleCompleted();
+            li.classList.toggle("completed");
+            saveToStorage(projectManager);
         });
 
         const title = createElementToParent("span", li);
+        title.classList.add("todo-title");
         title.textContent = todo.title;
 
         const date = createElementToParent("span", li);
+        date.classList.add("todo-date");
         date.textContent = format(new Date(todo.dueDate), "dd MMM yyyy");
 
         const details = createElementToParent("div", li);
@@ -70,7 +77,7 @@ export function renderTodos(project) {
         editBtn.textContent = "Edit";
         editBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            renderEditDialog(todo, project);
+            renderEditDialog(todo, project, projectManager);
         });
 
         const deleteBtn = createElementToParent("button", details);
@@ -78,25 +85,26 @@ export function renderTodos(project) {
         deleteBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             project.removeFromToDo(todo);
-            renderTodos(project);
+            saveToStorage(projectManager);
+            renderTodos(project, projectManager);
         });
     });
 
     // Add new todo button
     const newTodo = document.createElement("button");
+    newTodo.classList.add("add-btn");
     newTodo.textContent = "Add To-Do";
     newTodo.addEventListener("click", () => {
-        renderDialogModal(project);
+        renderDialogModal(project, projectManager);
         const dialogWindow = document.getElementById("todo-dialog");
         dialogWindow.showModal();
     });
     content.appendChild(newTodo);
 }
 
-function renderDialogModal(project) {
+function renderDialogModal(project, projectManager) {
     let dialogWindow  = document.getElementById("todo-dialog");
     if (!dialogWindow) {
-        let activeProject = document.querySelector(".active").textContent
         const body = document.querySelector("body");
         dialogWindow = createElementToParent("dialog", body);
         dialogWindow.setAttribute("id", "todo-dialog");
@@ -141,7 +149,8 @@ function renderDialogModal(project) {
 
             const newToDo = new ToDo(title, desc, dueDate, priority);
             project.addToDo(newToDo);
-            renderTodos(project);
+            saveToStorage(projectManager);
+            renderTodos(project, projectManager);
             dialogWindow.close();
             })
         const cancelBtn = document.getElementById("todo-cancel-btn");
@@ -151,7 +160,7 @@ function renderDialogModal(project) {
     };
 }
 
-function renderEditDialog(todo, project) {
+function renderEditDialog(todo, project, projectManager) {
     const body = document.querySelector("body");
     const dialogWindow = createElementToParent("dialog", body);
     dialogWindow.addEventListener("close", () => dialogWindow.remove());
@@ -162,24 +171,29 @@ function renderEditDialog(todo, project) {
     <h2>Edit To-Do</h2>
 
     <label for="edit-title">Title</label>
-    <input type="text" id="edit-title" name="title" value="${todo.title}" required>
+    <input type="text" id="edit-title" name="title" required>
 
     <label for="edit-desc">Description</label>
-    <input type="text" id="edit-desc" name="desc" value="${todo.desc}" required>
+    <input type="text" id="edit-desc" name="desc" required>
 
     <label for="edit-due-date">Due Date</label>
-    <input type="date" id="edit-due-date" name="due-date" value="${todo.dueDate}" required>
+    <input type="date" id="edit-due-date" name="due-date" required>
 
     <select name="priority" id="edit-priority">
-        <option value="high" ${todo.priority === "high" ? "selected" : ""}>High</option>
-        <option value="medium" ${todo.priority === "medium" ? "selected" : ""}>Medium</option>
-        <option value="low" ${todo.priority === "low" ? "selected" : ""}>Low</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
     </select>
 
     <div class="form-buttons">
         <button type="submit" id="edit-submit-btn">Save</button>
         <button type="button" id="edit-cancel-btn">Cancel</button>
     </div>`;
+
+    document.getElementById("edit-title").value = todo.title;
+    document.getElementById("edit-desc").value = todo.desc;
+    document.getElementById("edit-due-date").value = todo.dueDate;
+    document.getElementById("edit-priority").value = todo.priority;
 
     document.getElementById("edit-submit-btn").addEventListener("click", () => {
         const title = document.getElementById("edit-title").value.trim();
@@ -194,7 +208,8 @@ function renderEditDialog(todo, project) {
         todo.dueDate = dueDate;
         todo.priority = priority;
 
-        renderTodos(project);
+        saveToStorage(projectManager);
+        renderTodos(project, projectManager);
         dialogWindow.close();
     });
 
@@ -235,6 +250,7 @@ function renderDialogProject(projectManager) {
 
             const newProject = new Project(name);
             projectManager.addProject(newProject);
+            saveToStorage(projectManager);
             renderSidebar(projectManager);
             dialogWindow.close();
             })

@@ -12,7 +12,4 @@ export default class Project {
         this.todoArray = this.todoArray.filter(item => item !== toDo)
     }
 
-    getToDo(toDo) {
-        return this.todoArray.find((item) => item === toDo)
-    }
 }
