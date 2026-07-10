@@ -37,12 +37,31 @@ export function renderSidebar(projectManager, activeName) {
 
 export function renderTodos(project, projectManager) {
     const content = document.getElementById("content");
-    content.innerHTML = "";
+    content.innerHTML = `
+    <label class="toggle">
+        <input type="checkbox" id="sortToggle" name="sortToggle" />
+        <span class="slider"></span>
+        </label>`;
 
+    let sortMode = localStorage.getItem("sortMode") || "dueDate";
+    const sortToggle = document.getElementById("sortToggle");
+    if (sortMode === "priority") {
+        sortToggle.checked = true
+    } else {
+        sortToggle.checked = false};
+
+    let todoDisplay = sortMode === "priority"
+    ? project.sortToDosByPriority()
+    : project.sortToDosByDate();
+
+    sortToggle.addEventListener("change", (e) => {
+        localStorage.setItem("sortMode", e.target.checked ? "priority" : "dueDate");
+        renderTodos(project, projectManager);
+    });
     const todoList = createElementToParent("ul", content);
     todoList.setAttribute("id", "todo-list");
 
-    project.todoArray.forEach(todo => {
+        todoDisplay.forEach(todo => {
         const li = createElementToParent("li", todoList);
         li.classList.add("todo-item", todo.priority);
         if (todo.completed) li.classList.add("completed");
@@ -64,10 +83,11 @@ export function renderTodos(project, projectManager) {
         const date = createElementToParent("span", li);
         date.classList.add("todo-date");
         date.textContent = format(new Date(todo.dueDate), "dd MMM yyyy");
-
         const details = createElementToParent("div", li);
         details.classList.add("todo-details", "hidden");
-        details.textContent = todo.desc;
+        const desc = createElementToParent("p", details);
+        desc.classList.add("desc");
+        desc.textContent = todo.desc;
 
         li.addEventListener("click", () => {
             details.classList.toggle("hidden");
@@ -100,6 +120,16 @@ export function renderTodos(project, projectManager) {
         dialogWindow.showModal();
     });
     content.appendChild(newTodo);
+
+    const clearTodo = document.createElement("button");
+    clearTodo.classList.add("clear-btn");
+    clearTodo.textContent = "Clear completed";
+    clearTodo.addEventListener("click", () => {
+        project.clearCompleted();
+        saveToStorage(projectManager);
+        renderTodos(project, projectManager);
+    })
+    content.appendChild(clearTodo);
 }
 
 function renderDialogModal(project, projectManager) {
@@ -121,7 +151,7 @@ function renderDialogModal(project, projectManager) {
         <input type="text" id="title" name="title" required>
 
         <label for="desc">Description</label>
-        <input type="text" id="desc" name="desc" required>
+        <input type="text" id="desc" name="desc">
 
         <label for="due-date">Due Date</label>
         <input type="date" id="due-date" name="due-date" required>
@@ -145,7 +175,7 @@ function renderDialogModal(project, projectManager) {
             const dueDate = document.getElementById("due-date").value;
             const priority = document.getElementById("priority").value;
 
-            if (!title || !desc || !dueDate || !priority) return;
+            if (!title || !dueDate || !priority) return;
 
             const newToDo = new ToDo(title, desc, dueDate, priority);
             project.addToDo(newToDo);
@@ -174,7 +204,7 @@ function renderEditDialog(todo, project, projectManager) {
     <input type="text" id="edit-title" name="title" required>
 
     <label for="edit-desc">Description</label>
-    <input type="text" id="edit-desc" name="desc" required>
+    <input type="text" id="edit-desc" name="desc">
 
     <label for="edit-due-date">Due Date</label>
     <input type="date" id="edit-due-date" name="due-date" required>
@@ -201,7 +231,7 @@ function renderEditDialog(todo, project, projectManager) {
         const dueDate = document.getElementById("edit-due-date").value;
         const priority = document.getElementById("edit-priority").value;
 
-        if (!title || !desc || !dueDate || !priority) return;
+        if (!title || !dueDate || !priority) return;
 
         todo.title = title;
         todo.desc = desc;

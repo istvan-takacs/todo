@@ -37,6 +37,7 @@ body {
 button {
     font-family: inherit;
     cursor: pointer;
+    user-select: none;
 }
 
 /* ---- Sidebar ---- */
@@ -77,8 +78,9 @@ button {
 
 /* ---- Add buttons (sidebar + content) ---- */
 
-.add-btn {
-    margin-top: 16px;
+.add-btn,
+.clear-btn {
+    margin: 16px 8px;
     padding: 10px 16px;
     background-color: var(--accent);
     color: #fff;
@@ -89,7 +91,8 @@ button {
     transition: background-color 0.15s;
 }
 
-.add-btn:hover {
+.add-btn:hover,
+.clear-btn:hover {
     background-color: var(--accent-hover);
 }
 
@@ -162,9 +165,9 @@ button {
     line-height: 1.5;
     padding-top: 8px;
     border-top: 1px dashed var(--border);
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
 }
 
@@ -272,4 +275,54 @@ dialog select:focus {
 
 .form-buttons button[type="button"]:hover {
     background-color: var(--surface-hover);
+}
+
+/* Toggle Styling */
+/*
+Source - https://stackoverflow.com/a/79274945
+Posted by Naeem Akhtar
+Retrieved 2026-07-10, License - CC BY-SA 4.0
+*/
+
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.toggle input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #333;
+  transition: 0.4s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: #FFF;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #060;
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
 }

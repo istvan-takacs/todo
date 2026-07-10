@@ -12,3 +12,5 @@ const lastActive = manager.getProjectByName(localStorage.getItem("activeProjectN
 renderSidebar(manager, lastActive.name);
 renderTodos(lastActive, manager);
 
+//add delete completed todos button
+// Toggle to sort by priority or date of todos
