@@ -1,5 +1,4 @@
 import Project from "./project.js";
-import ToDo from "./todo.js";
 
 export default class ProjectManager {
     constructor() {
