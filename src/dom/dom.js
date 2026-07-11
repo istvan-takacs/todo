@@ -3,6 +3,7 @@ import Project from "../modules/project.js";
 import { createElementToParent, saveToStorage } from "./utils.js";
 import { format, isBefore, startOfDay } from "date-fns";
 import { renderProjectDialog, renderEditDialog, renderToDoDialog } from "./dialogs.js";
+import { applyTheme } from "./theme.js";
 
 
 export function renderSidebar(projectManager, activeName) {
@@ -52,7 +53,7 @@ export function renderSidebar(projectManager, activeName) {
     });
 
     // Add new project button
-    const newProject = document.createElement("button");
+    const newProject = createElementToParent("button", sidebar);
     newProject.classList.add("add-btn");
     newProject.textContent = "Add New Project";
     newProject.addEventListener("click", () => {
@@ -60,7 +61,18 @@ export function renderSidebar(projectManager, activeName) {
         const dialogWindow = document.getElementById("project-dialog");
         dialogWindow.showModal();
     });
-    sidebar.appendChild(newProject);
+
+    // Add Dark Mode button
+    const themeSwitch = createElementToParent("button", sidebar);
+    themeSwitch.classList.add("theme-switch");
+    themeSwitch.textContent =
+        document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+    themeSwitch.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        localStorage.setItem("theme", next);
+        themeSwitch.textContent = next === "dark" ? "Light mode" : "Dark mode";
+    })
 }
 
 export function renderTodos(project, projectManager) {

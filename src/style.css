@@ -4,8 +4,7 @@
     box-sizing: border-box;
 }
 
-/* ---- Theme variables ----
-   Dark mode later = providing a second set of these values. */
+/* ---- Theme variables ---- */
 :root {
     --bg: #fdfcfa;
     --surface: #f6f1ea;
@@ -21,6 +20,22 @@
     --priority-low: #16a34a;
     --shadow: 0 1px 3px rgba(45, 42, 38, 0.08);
 }
+
+[data-theme="dark"] {
+    --bg: #171412;
+    --surface: #221d19;
+    --surface-hover: #2c2620;
+    --border: #3a322a;
+    --text: #ece5db;
+    --text-muted: #9a9184;   
+    --accent: #e8912d;     
+    --accent-hover: #f4a94d;
+    --accent-tint: #362a1a;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+:root { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
 
 html {
     overflow-y: scroll;
@@ -105,6 +120,23 @@ button {
     background-color: var(--accent-tint);
     color: var(--accent-hover);
     font-weight: 600;
+}
+
+/* pinned to the bottom of the sidebar by margin-top: auto */
+.theme-switch {
+    margin: auto 8px 4px;
+    padding: 8px 12px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.theme-switch:hover {
+    background-color: var(--surface-hover);
+    color: var(--text);
 }
 
 /* ---- Add buttons (sidebar + content) ---- */
